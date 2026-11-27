@@ -52,7 +52,7 @@ const navItems = [
   { href: '/', label: UI.dashboard, icon: LayoutDashboard },
   { href: '/projects', label: UI.projects, icon: FolderOpen },
   { href: '/documents', label: UI.documents, icon: FileText },
-  { href: '/tasks', label: UI.tasks, icon: CheckSquare },
+  { href: '/board', label: 'Bảng việc', icon: CheckSquare },
   { href: '/vault', label: UI.vault, icon: Lock },
   { href: '/production', label: 'Production', icon: Layers },
 ];

@@ -129,3 +129,68 @@ export const PAGE_ICONS = [
   "📄", "📝", "📋", "📑", "📖", "📘", "📓", "📒",
   "💡", "🔖", "📌", "🗂️", "📊", "📈", "🗒️", "✏️",
 ];
+
+// ── Tiến độ dự án (PM) ─────────────────────────────────────────
+
+export const PROJECT_CATEGORIES: Record<string, string> = {
+  PRODUCT: "Sản phẩm Novaon",
+  CLIENT: "Dự án cho khách",
+  INTERNAL: "Tool nội bộ",
+  GAME: "Game & cá nhân",
+  LAB: "Thử nghiệm",
+  OTHER: "Khác",
+};
+export const PROJECT_CATEGORY_ORDER = ["PRODUCT", "CLIENT", "INTERNAL", "LAB", "GAME", "OTHER"] as const;
+
+export const PROJECT_PHASES: Record<string, string> = {
+  IDEA: "Ý tưởng",
+  BUILD: "Đang dựng",
+  REVIEW: "Chờ duyệt",
+  LIVE: "Đang chạy thật",
+  PAUSED: "Tạm dừng",
+  DONE: "Đã xong",
+  RETIRED: "Đã ngưng",
+};
+export const PROJECT_PHASE_ORDER = ["IDEA", "BUILD", "REVIEW", "LIVE", "PAUSED", "DONE", "RETIRED"] as const;
+export const PROJECT_PHASE_COLORS: Record<string, string> = {
+  IDEA: "#8B5CF6",
+  BUILD: "#2383E2",
+  REVIEW: "#D97706",
+  LIVE: "#0F7B5C",
+  PAUSED: "#6B7280",
+  DONE: "#64748B",
+  RETIRED: "#9CA3AF",
+};
+
+export const PROJECT_HEALTH: Record<string, string> = {
+  ON_TRACK: "Đang tiến triển",
+  STABLE: "Chạy ổn định",
+  WAITING: "Đang chờ",
+  BLOCKED: "Kẹt",
+  UNKNOWN: "Chưa rà",
+};
+export const PROJECT_HEALTH_COLORS: Record<string, string> = {
+  ON_TRACK: "#0F7B5C",
+  STABLE: "#2383E2",
+  WAITING: "#D97706",
+  BLOCKED: "#D4402A",
+  UNKNOWN: "#9CA3AF",
+};
+
+export const LOG_KINDS: Record<string, string> = {
+  SESSION: "Phiên làm việc",
+  DECISION: "Quyết định",
+  LESSON: "Bài học",
+  MILESTONE: "Mốc",
+  NOTE: "Ghi chú",
+};
+export const LOG_KIND_COLORS: Record<string, string> = {
+  SESSION: "#2383E2",
+  DECISION: "#8B5CF6",
+  LESSON: "#D97706",
+  MILESTONE: "#0F7B5C",
+  NOTE: "#6B7280",
+};
+
+/** Số ngày không có hoạt động thì coi là "lâu chưa đụng". */
+export const QUIET_AFTER_DAYS = 30;

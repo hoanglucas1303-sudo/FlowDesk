@@ -22,7 +22,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" data-theme="dark" className={`${inter.variable} h-full`}>
+    <html lang="vi" data-theme="light" className={`${inter.variable} h-full`}>
       <body className="min-h-full flex flex-col font-sans antialiased">
         <ThemeProvider>{children}</ThemeProvider>
       </body>

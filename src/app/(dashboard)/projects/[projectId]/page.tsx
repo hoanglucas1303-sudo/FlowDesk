@@ -10,6 +10,16 @@ import {
   TASK_PRIORITY_COLORS,
 } from "@/lib/constants";
 
+import { formatDate } from "@/lib/utils";
+import {
+  PhaseBadge,
+  HealthBadge,
+  LogKindBadge,
+  isQuiet,
+  sinceLabel,
+} from "@/components/project/status-badges";
+import ProjectStatusEditor from "@/components/project/project-status-editor";
+
 interface ProjectOverviewProps {
   params: Promise<{ projectId: string }>;
 }
@@ -23,7 +33,7 @@ export default async function ProjectOverview({
   const { projectId } = await params;
 
   // Fetch project with all data for stats
-  const [project, tasks, pinnedPages, recentTasks] = await Promise.all([
+  const [project, tasks, pinnedPages, recentTasks, recentLogs] = await Promise.all([
     prisma.project.findFirst({
       where: { id: projectId, userId: session.userId },
     }),
@@ -43,6 +53,11 @@ export default async function ProjectOverview({
       include: {
         labels: true,
       },
+    }),
+    prisma.projectLog.findMany({
+      where: { projectId },
+      orderBy: [{ date: "desc" }, { createdAt: "desc" }],
+      take: 5,
     }),
   ]);
 
@@ -86,8 +101,123 @@ export default async function ProjectOverview({
     },
   ];
 
+  const quiet = isQuiet(project.phase, project.lastActivityAt, project.health);
+  const facts: { label: string; value: string; href?: string }[] = [];
+  if (project.liveUrl) facts.push({ label: "Bản live", value: project.liveUrl, href: project.liveUrl });
+  if (project.repoUrl) facts.push({ label: "Repo", value: project.repoUrl, href: project.repoUrl });
+  if (project.localPath) facts.push({ label: "Thư mục", value: project.localPath });
+  if (project.localPort) facts.push({ label: "Cổng local", value: String(project.localPort) });
+  if (project.stack) facts.push({ label: "Công nghệ", value: project.stack });
+  if (project.kbPath) facts.push({ label: "File tri thức", value: project.kbPath });
+
   return (
     <div className="p-6 max-w-[1600px] mx-auto space-y-8">
+      {/* Tiến độ */}
+      <section className="rounded-xl border border-border bg-bg-surface p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <PhaseBadge phase={project.phase} />
+          <HealthBadge health={project.health} />
+          {project.needsOwner && (
+            <span className="text-xs font-semibold" style={{ color: "#D4402A" }}>
+              Đang chờ anh quyết
+            </span>
+          )}
+          <span className="text-xs text-text-muted" style={quiet ? { color: "#D97706" } : undefined}>
+            Hoạt động cuối: {sinceLabel(project.lastActivityAt)}
+          </span>
+          <span className="ml-auto flex items-center gap-3">
+            {project.statusUpdatedAt && (
+              <span className="text-xs text-text-muted">
+                {project.statusUpdatedBy || "Ai đó"} cập nhật {formatDate(project.statusUpdatedAt)}
+              </span>
+            )}
+            <ProjectStatusEditor
+              projectId={projectId}
+              initial={{
+                category: project.category,
+                phase: project.phase,
+                health: project.health,
+                summary: project.summary,
+                currentState: project.currentState,
+                nextStep: project.nextStep,
+                waitingOn: project.waitingOn,
+                needsOwner: project.needsOwner,
+                localPath: project.localPath,
+                repoUrl: project.repoUrl,
+                liveUrl: project.liveUrl,
+                localPort: project.localPort,
+                stack: project.stack,
+                kbPath: project.kbPath,
+              }}
+            />
+          </span>
+        </div>
+
+        {project.summary && <p className="mt-3 text-sm text-text-secondary">{project.summary}</p>}
+
+        <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {[
+            { label: "Hiện trạng", value: project.currentState },
+            { label: "Việc tiếp theo", value: project.nextStep },
+            { label: "Đang chờ", value: project.waitingOn },
+          ].map((b) => (
+            <div key={b.label}>
+              <p className="text-xs font-medium uppercase tracking-wider text-text-muted">{b.label}</p>
+              <p className="mt-1 whitespace-pre-line text-sm text-text-primary">{b.value || "—"}</p>
+            </div>
+          ))}
+        </div>
+
+        {facts.length > 0 && (
+          <dl className="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 border-t border-border pt-3 text-xs md:grid-cols-2">
+            {facts.map((f) => (
+              <div key={f.label} className="flex gap-2">
+                <dt className="w-24 shrink-0 text-text-muted">{f.label}</dt>
+                <dd className="min-w-0 break-all text-text-secondary">
+                  {f.href ? (
+                    <a href={f.href} target="_blank" rel="noreferrer">
+                      {f.value}
+                    </a>
+                  ) : (
+                    f.value
+                  )}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+
+      {/* Nhật ký gần đây */}
+      <section className="rounded-xl border border-border bg-bg-surface p-5">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 className="text-base font-semibold text-text-primary">Nhật ký gần đây</h2>
+          <Link href={`/projects/${projectId}/log`} className="text-sm">
+            Xem tất cả →
+          </Link>
+        </div>
+        {recentLogs.length === 0 ? (
+          <p className="text-sm text-text-muted">Chưa có nhật ký.</p>
+        ) : (
+          <div className="divide-y divide-border">
+            {recentLogs.map((l) => (
+              <div key={l.id} className="py-2.5">
+                <div className="flex items-center gap-2 text-xs text-text-muted">
+                  <span>{formatDate(l.date)}</span>
+                  <LogKindBadge kind={l.kind} />
+                </div>
+                <p className="mt-0.5 text-sm font-medium text-text-primary">{l.title}</p>
+                {l.body && (
+                  <p className="mt-0.5 line-clamp-3 whitespace-pre-line text-sm text-text-secondary">
+                    {l.body}
+                  </p>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </section>
+
       {/* Stats cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
         {stats.map((stat) => (

@@ -39,3 +39,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# dữ liệu nạp riêng của lab + token agent
+/seed-ailab/
+/.claude/
+.env.agent
+
+.vercel
+.env*

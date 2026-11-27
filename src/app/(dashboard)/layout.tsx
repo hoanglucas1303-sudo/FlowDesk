@@ -30,8 +30,13 @@ export default async function DashboardLayout({
   }
 
   const projects = await prisma.project.findMany({
-    where: { userId: user.id, status: 'ACTIVE' },
-    orderBy: { sortOrder: 'asc' },
+    // Thanh bên chỉ liệt kê dự án còn mở; dự án đã xong / đã ngưng xem ở trang Toàn cảnh.
+    where: {
+      userId: user.id,
+      status: 'ACTIVE',
+      OR: [{ phase: null }, { phase: { notIn: ['DONE', 'RETIRED'] } }],
+    },
+    orderBy: [{ lastActivityAt: { sort: 'desc', nulls: 'last' } }, { sortOrder: 'asc' }],
     select: {
       id: true,
       name: true,

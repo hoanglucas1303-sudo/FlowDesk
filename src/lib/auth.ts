@@ -1,6 +1,16 @@
 import { cookies } from "next/headers";
 
-const SECRET_KEY_STR = process.env.AUTH_SECRET || "dev-secret-change-me-in-production";
+// Khoá ký phiên. Bản cũ đọc AUTH_SECRET trong khi .env đặt JWT_SECRET, nên luôn
+// rơi về chuỗi mặc định công khai. Giờ nhận cả hai tên và không cho production
+// chạy bằng khoá mặc định.
+function getSecret(): string {
+  const secret = process.env.AUTH_SECRET || process.env.JWT_SECRET;
+  if (secret && secret.length >= 16) return secret;
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Thiếu AUTH_SECRET (tối thiểu 16 ký tự)");
+  }
+  return "dev-only-secret-not-for-production";
+}
 const COOKIE_NAME = "flowdesk_session";
 const TOKEN_EXPIRY = 7 * 24 * 60 * 60 * 1000; // 7 days
 
@@ -32,7 +42,7 @@ async function getCryptoKey() {
   const enc = new TextEncoder();
   return await crypto.subtle.importKey(
     "raw",
-    enc.encode(SECRET_KEY_STR),
+    enc.encode(getSecret()),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign", "verify"]

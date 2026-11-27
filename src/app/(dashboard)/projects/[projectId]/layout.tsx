@@ -11,6 +11,7 @@ interface ProjectLayoutProps {
 
 const tabs = [
   { key: "overview", label: UI.overview, href: "" },
+  { key: "log", label: "Nhật ký", href: "/log" },
   { key: "docs", label: UI.documents, href: "/docs" },
   { key: "tasks", label: UI.tasks, href: "/tasks" },
   { key: "settings", label: UI.settings, href: "/settings" },

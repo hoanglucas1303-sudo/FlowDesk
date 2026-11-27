@@ -103,6 +103,31 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     if (color !== undefined) updateData.color = color;
     if (status !== undefined) updateData.status = status;
 
+    // Trường tiến độ (PM). Lộc sửa tay thì ghi dấu người sửa là Lộc.
+    const statusFields = [
+      "category", "phase", "health", "summary", "currentState", "nextStep",
+      "waitingOn", "localPath", "repoUrl", "liveUrl", "stack", "kbPath",
+    ] as const;
+    let statusTouched = false;
+    for (const f of statusFields) {
+      if (body[f] !== undefined) {
+        updateData[f] = body[f] === "" ? null : body[f];
+        statusTouched = true;
+      }
+    }
+    if (body.needsOwner !== undefined) {
+      updateData.needsOwner = Boolean(body.needsOwner);
+      statusTouched = true;
+    }
+    if (body.localPort !== undefined) {
+      updateData.localPort =
+        body.localPort === "" || body.localPort === null ? null : Number(body.localPort);
+    }
+    if (statusTouched) {
+      updateData.statusUpdatedAt = new Date();
+      updateData.statusUpdatedBy = "Lộc";
+    }
+
     const project = await prisma.project.update({
       where: { id: projectId },
       data: updateData,

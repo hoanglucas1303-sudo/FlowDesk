@@ -4,7 +4,8 @@ import { verifyToken } from "@/lib/auth";
 const COOKIE_NAME = "flowdesk_session";
 
 // Routes that don't require authentication
-const publicPaths = ["/login", "/api/auth"];
+// /api/agent tự xác thực bằng Bearer token (xem src/lib/agent-auth.ts)
+const publicPaths = ["/login", "/api/auth", "/api/agent"];
 
 function isPublicPath(pathname: string): boolean {
   return publicPaths.some(
